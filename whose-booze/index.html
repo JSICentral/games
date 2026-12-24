@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Whose Booze?</title>
+<meta name="claude:search" content="Whose Booze? is a fast reaction party game like snap with drinks, for two or three players online, on one screen or against the computer. Each player is dealt one of ten drinks and hits their button when the cycling drink stops on it. Pixel-art pub in green, brass and mahogany, in the style of a 1990s Amiga game by JSI.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="font.css">
+<style>
+:root{color-scheme:dark;--cream:#fff1cf;--brass:#ffcf66;--dark:#160a08}
+*{box-sizing:border-box;min-width:0}#game *{min-height:0}[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:#0e3a2e;color:var(--cream);font:14px/1.6 PS2P,monospace;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+canvas,.logo{image-rendering:pixelated}button,input{font:inherit;color:inherit}
+#bg{position:fixed;inset:0;width:100%;height:100%}
+#game{position:fixed;inset:0;display:grid;gap:1.2vmin;padding:max(1.5vmin,8px);max-width:1280px;margin:auto;grid-template:"logo win" minmax(0,1.1fr) "cards cards" minmax(0,1fr)/1fr 1fr}
+.logo{display:block;object-fit:contain}
+#game .logo{grid-area:logo;width:100%;height:100%;object-position:center;padding:2vmin}
+#win{grid-area:win;position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto;border:4px solid;border-color:#ffe6a0 #a8651e #7a4312 #e0a93b;background:radial-gradient(circle at 50% 45%,#2c7a55,#0c2c24 75%);box-shadow:0 0 0 4px var(--dark),inset 0 0 0 4px var(--dark)}
+#win.stop{background:radial-gradient(circle at 50% 45%,#fff3c4,#d89a34 50%,#7a3a18)}
+#spin{width:100%;height:100%;object-fit:contain;padding:8px}
+#big{position:absolute;inset:0;display:grid;place-items:center;font-size:min(30vmin,150px);color:var(--brass);text-shadow:6px 6px 0 var(--dark)}
+#cap{background:var(--dark);text-align:center;padding:8px 4px;font-size:clamp(9px,2.2vmin,18px);min-height:3em;display:grid;place-items:center}
+#cards{grid-area:cards;display:grid;grid-template-rows:minmax(0,1fr);grid-template-columns:repeat(3,minmax(0,1fr));gap:1.2vmin;touch-action:none}
+#cards[data-n="2"]{grid-template-columns:1fr 1fr}
+.card{position:relative;height:100%;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto;justify-items:center;background:none;border:0;padding:0;touch-action:none;cursor:pointer}
+.card canvas{height:100%;width:100%;object-fit:contain}
+.plate{display:flex;flex-wrap:wrap;gap:2px 10px;justify-content:center;align-items:center;width:100%;background:var(--dark);padding:6px 4px;font-size:clamp(9px,2vmin,16px);border-top:3px solid var(--c)}
+.plate b{font-weight:400;color:var(--c)}.plate i{font-style:normal;color:var(--brass)}
+.lives{display:flex;gap:3px}.lives u{width:11px;height:15px;background:linear-gradient(#fff1cf 30%,#c8641c 30%);border:2px solid #d8e8ea;border-top:0}.lives u.e{background:none;border-color:#6a5a58}
+.btn{width:100%;margin-top:4px;padding:clamp(8px,2.2vmin,18px) 0;background:var(--c);color:var(--dark);font-size:clamp(11px,2.6vmin,20px);box-shadow:inset 0 4px 0 #fff6,inset 0 -6px 0 #0005}
+.down .btn{box-shadow:inset 0 6px 0 #0006;transform:translateY(2px)}
+.me .btn{outline:3px solid var(--cream)}#cards:has(.me) .card:not(.me) .btn{opacity:.35}
+.out canvas,.out .btn{opacity:.2}
+.msg{position:absolute;z-index:2;top:30%;left:50%;transform:translateX(-50%) rotate(-6deg);white-space:nowrap;background:var(--dark);color:#ff6a5a;padding:8px;font-size:clamp(9px,2.4vmin,20px)}.msg:empty{display:none}.msg[data-m=hit]{color:#8dff6a}
+.won canvas{animation:hop .4s steps(4) infinite alternate}.shake{animation:shake .35s steps(6)}
+@keyframes hop{to{transform:translateY(-8%)}}@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.screen{position:fixed;inset:0;z-index:5;overflow:auto;display:grid;align-content:safe center;justify-items:center;gap:14px;padding:16px 16px 60px;text-align:center;background:#06120ecc}
+#title{background:#06120e99}
+.screen .logo{width:min(456px,86vw,90vh);height:auto}
+.screen p{margin:0;max-width:560px;font-size:11px;line-height:1.9;text-shadow:2px 2px 0 var(--dark)}
+.screen .b,.screen input{min-height:46px;padding:10px 14px;border:3px solid;border-color:#ffe6a0 #a8651e #7a4312 #e0a93b;background:#1d6844;font-size:12px;cursor:pointer;border-radius:0}
+.screen .b:focus-visible,.screen input:focus{outline:3px solid #fff}.screen .b:disabled{opacity:.45}
+.screen input{background:var(--dark);font-size:16px;cursor:text;text-transform:uppercase;text-align:center;user-select:text;-webkit-user-select:text}
+.screen .hot{background:#b8222c}.screen .plain{background:#4e1e10}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;width:100%;max-width:520px}.row>*{flex:1 1 150px}
+#join{flex:1 1 110px}#note{color:#ffb0a0;min-height:1.9em}
+#code{font-size:min(13vw,72px);line-height:1.2;color:var(--brass);text-shadow:4px 4px 0 var(--dark);letter-spacing:.1em}
+#who{white-space:pre-wrap}#champ{font-size:min(7vw,40px);color:var(--brass);text-shadow:4px 4px 0 var(--dark)}#champd{height:34vh;max-height:260px}
+#x{position:fixed;z-index:4;right:6px;top:6px;width:44px;height:44px;background:none;border:0;opacity:.5;cursor:pointer;text-shadow:2px 2px 0 var(--dark)}.menu #x{display:none}
+#paradebox{width:100vw;overflow:hidden;height:72px;margin:0 -16px}#parade{display:flex;gap:26px;width:max-content;animation:par 24s linear infinite;padding-right:26px}#parade canvas{height:64px;width:48px}
+#scrl{position:fixed;left:0;right:0;bottom:0;background:var(--dark);border-top:3px solid #e0a93b;padding:10px 0;overflow:hidden;white-space:nowrap;text-align:left;font-size:13px;color:var(--brass)}
+#scrl span{display:inline-block;padding-left:100vw;animation:scr 40s linear infinite}
+@keyframes par{to{transform:translateX(-50%)}}@keyframes scr{to{transform:translateX(-100%)}}
+body[data-ph=title] #game,body[data-ph=lobby] #game{visibility:hidden}#over{background:#06120eee}
+@media(orientation:portrait){#game{grid-template:"logo" minmax(0,.62fr) "win" minmax(0,1.25fr) "cards" minmax(0,1.15fr)/1fr}#game .logo{padding:0}}
+@media(max-height:460px){#scrl{display:none}.screen{padding-bottom:8px!important}#title .logo{width:120px}#title p{line-height:1.5}#title .b,#title input{min-height:44px;padding:6px}#paradebox{display:none}.screen{gap:8px;padding-top:8px}.screen .logo{width:min(200px,50vw)}.plate{padding:3px}.btn{padding:7px 0}#cap{min-height:2em;padding:4px}#title .row{max-width:680px}#champd{height:22vh}}
+@media(prefers-reduced-motion:reduce){#parade,.won canvas,.shake{animation:none}}
+</style></head><body data-ph="title" class="menu">
+<canvas id="bg"></canvas>
+<main id="game"><img class="logo" src="logo.png" alt="Whose Booze?"><section id="win"><canvas id="spin" width="48" height="64"></canvas><div id="big"></div><div id="cap"></div></section><section id="cards"></section></main>
+<button id="x" aria-label="Quit game">X</button>
+<section class="screen" id="title"><img class="logo" src="logo.png" alt="Whose Booze?">
+<div id="paradebox"><div id="parade"></div></div>
+<p>Remember your drink. Hit your button when it stops on yours. Wrong or too late costs a life. First to sink 5, or last one standing, wins.</p>
+<div class="row"><input id="name" maxlength="8" placeholder="Your name" aria-label="Your name" autocomplete="off"><button class="b plain" id="snd">SOUND ON</button></div>
+<div class="row"><button class="b hot" id="create">HOST ONLINE GAME</button></div>
+<div class="row"><input id="join" maxlength="4" placeholder="CODE" aria-label="Game code" autocomplete="off" autocapitalize="characters"><button class="b hot" id="dojoin">JOIN</button></div>
+<div class="row"><button class="b" id="two">2UP ONE SCREEN</button><button class="b" id="three">3UP ONE SCREEN</button><button class="b" id="bots">VS COMPUTER</button></div>
+<p id="note" role="status"></p>
+<div id="scrl"><span>JSI PRESENTS... WHOSE BOOZE?... FIRST PLAYED ON OUR AMIGAS IN THE 90S, NOW POURED AGAIN FOR THE INTERNET...  IT IS LIKE SNAP, BUT WITH BOOZE...  A TYPICAL JSI NIGHT!...  CHEERS TO SPEN, JAM, CREAVY, TY AND CLAWED...  MINE'S A STOUT...</span></div></section>
+<section class="screen" id="lobby" hidden><p>YOUR TABLE AT THE BAR</p><div id="code"></div><p id="sharetip" hidden>Friends open this same page, type the code and press JOIN. They need access to the page and a Claude sign-in.</p><p id="who"></p><p id="lobmsg"></p><div class="row"><button class="b hot" id="go">START</button><button class="b plain" id="leave1">LEAVE</button></div></section>
+<section class="screen" id="over" hidden><div id="champ"></div><canvas id="champd" width="48" height="64"></canvas><p id="overmsg"></p><p id="overwait">The host can start another round.</p><div class="row"><button class="b hot" id="again">SAME AGAIN</button><button class="b plain" id="leave2">LEAVE</button></div></section>
+<script src="art.js"></script><script src="sound.js"></script><script src="net.js"></script><script src="game.js"></script>
+</body></html>
